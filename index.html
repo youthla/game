@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a201d" />
+  <title>오징어 계단 — 무궁화 꽃이 피었습니다</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Montserrat:ital,wght@0,400;0,700;0,900;1,900&family=Noto+Sans+KR:wght@400;700;900&family=Outfit:wght@500;700;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" crossorigin />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="app-bg" aria-hidden="true"></div>
+  <div class="bg-fx" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header class="hud" role="group" aria-label="게임 정보">
+      <div class="hud-badge hud-badge--level">
+        <div class="hud-icon hud-icon--circle">
+          <div></div>
+        </div>
+        <div class="hud-info">
+          <span class="hud-label">단계</span>
+          <strong class="hud-value" id="level-num">1</strong>
+        </div>
+      </div>
+
+      <div class="hud-badge hud-badge--time">
+        <div class="hud-icon hud-icon--triangle">
+          <div></div>
+        </div>
+        <div class="hud-info">
+          <span class="hud-label">시간</span>
+          <strong class="hud-value hud-value--mono" id="timer-val">0:00</strong>
+        </div>
+      </div>
+
+      <div class="hud-badge hud-badge--coin">
+        <div class="hud-icon hud-icon--square">
+          <div></div>
+        </div>
+        <div class="hud-info">
+          <span class="hud-label">상금</span>
+          <strong class="hud-value" id="score">0</strong>
+        </div>
+      </div>
+
+      <div class="hud-badge hud-badge--best">
+        <div class="hud-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path>
+            <path d="M15 9l-6 6"></path>
+            <path d="M9 9l6 6"></path>
+          </svg>
+        </div>
+        <div class="hud-info">
+          <span class="hud-label">최고 상금</span>
+          <strong class="hud-value hud-value--gold" id="best">0</strong>
+        </div>
+      </div>
+    </header>
+
+    <div class="canvas-container">
+      <canvas id="game" aria-label="게임 화면"></canvas>
+      <div class="scanlines"></div>
+      <div class="blood-overlay" id="blood-overlay"></div>
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div class="card card--start">
+        <div class="card-glare"></div>
+        <div class="squid-shapes" aria-hidden="true">
+          <div class="shape s-circle"></div>
+          <div class="shape s-triangle"></div>
+          <div class="shape s-square"></div>
+        </div>
+        <p class="game-eyebrow">456억을 건 마지막 게임</p>
+        <h1 class="game-title">무궁화 꽃이<br /><span class="title-highlight">피었습니다</span></h1>
+        <p class="game-tagline">계단을 오르며 달고나를 모으고 살아남으세요</p>
+        <div class="rules-compact">
+          <p class="rules-warn"><strong>「다」가 나올 때 절대 움직이지 마세요!</strong></p>
+          <p class="rules-meta">영희가 당신을 지켜보고 있습니다.</p>
+        </div>
+        <div class="controls-help">
+          <span class="kbd-wrap"><kbd>←</kbd><kbd>→</kbd></span>
+          <span class="controls-text">화면 좌·우 탭</span>
+          <span class="divider"></span>
+          <span class="kbd-wrap"><kbd>SPACE</kbd></span>
+          <span class="controls-text">시작하기</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-play" id="start">
+          <span class="btn-bg"></span>
+          <span class="btn-play__shine"></span>
+          <span class="btn-play__label">참가하기</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="overlay overlay--dim hidden" id="gameover">
+      <div class="card card--result">
+        <div class="card-glare"></div>
+        <div class="squid-shapes squid-shapes--danger" aria-hidden="true">
+          <div class="shape s-circle"></div>
+        </div>
+        <p class="result-eyebrow">PLAYER 456</p>
+        <h2 class="result-title">탈락</h2>
+        <p id="death-reason" class="death-reason"></p>
+        <div class="stats-grid">
+          <div class="stat-cell">
+            <span class="stat-label">획득 상금</span>
+            <strong class="stat-num" id="final">0</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">최고 기록</span>
+            <strong class="stat-num stat-num--gold" id="final-best">0</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">도달 단계</span>
+            <strong class="stat-num" id="final-level">Lv.1</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">생존 시간</span>
+            <strong class="stat-num stat-num--cyan" id="final-time">0:00</strong>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-retry" id="retry">
+          <span class="btn-bg"></span>
+          <span class="btn-play__label">다시 참가</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="overlay overlay--gold hidden" id="victory">
+      <div class="card card--victory">
+        <div class="card-glare card-glare--gold"></div>
+        <div class="squid-shapes squid-shapes--gold" aria-hidden="true">
+          <div class="shape s-circle"></div>
+          <div class="shape s-triangle"></div>
+          <div class="shape s-square"></div>
+        </div>
+        <p class="game-eyebrow game-eyebrow--gold">FINAL SURVIVOR</p>
+        <h2 class="victory-title">우승!</h2>
+        <p class="victory-msg">모든 게임을 무사히 통과하셨습니다.</p>
+        <div class="stats-grid stats-grid--compact">
+          <div class="stat-cell">
+            <span class="stat-label">총 획득 상금</span>
+            <strong class="stat-num stat-num--gold" id="v-final">0</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">통과 단계</span>
+            <strong class="stat-num" id="v-level">Lv.4</strong>
+          </div>
+          <div class="stat-cell stat-cell--wide">
+            <span class="stat-label">최종 생존 시간</span>
+            <strong class="stat-num stat-num--cyan" id="v-time">0:00</strong>
+          </div>
+        </div>
+        <button type="button" class="btn btn-gold" id="retry2">
+          <span class="btn-bg"></span>
+          <span class="btn-play__label">다시 하기</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+
+</html>
